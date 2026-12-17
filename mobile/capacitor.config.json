@@ -1,0 +1,14 @@
+{
+  "appId": "com.journeyspend.app",
+  "appName": "JourneySpend",
+  "webDir": "www",
+  "server": {
+    "url": "https://YOUR-STREAMLIT-APP.streamlit.app",
+    "cleartext": false
+  },
+  "plugins": {
+    "App": {
+      "launchUrl": "https://YOUR-STREAMLIT-APP.streamlit.app"
+    }
+  }
+}
