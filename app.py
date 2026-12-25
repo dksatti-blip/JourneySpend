@@ -35,24 +35,68 @@ def reset_sidebar_choices():
 
 
 with st.sidebar:
-    st.header("Dashboard Menu")
-    algorithm_name = st.selectbox("Source", available_algorithms(), key="agency")
-    regions = ["All regions"] + sorted(data["region"].dropna().astype(str).unique().tolist())
-    region_filter = st.selectbox("Region", regions, key="region")
-    categories = ["All categories"] + sorted(data["partner_category"].dropna().astype(str).unique().tolist())
-    partner_type = st.selectbox("Partner category", categories, key="category")
-    partner_options = data["partner_name"].dropna().astype(str).unique().tolist()
-    if partner_type != "All categories":
-        partner_options = data.loc[data["partner_category"] == partner_type, "partner_name"].dropna().astype(str).unique().tolist()
-    partner_filter = st.selectbox("Partner", ["All partners"] + sorted(partner_options), key="partner")
-    view = st.radio("Dashboard view", ["Observed Usage", "Prospective Targets"], key="view")
-    st.caption("Choose a source, region, partner and dashboard view.")
-    st.divider()
-    st.button(
-        "Reset Choices",
-        on_click=reset_sidebar_choices,
-        use_container_width=True,
+    st.header("JourneySpend Menu")
+    menu_item = st.radio(
+        "Navigate",
+        ["Dashboard", "About JourneySpend"],
+        key="main_menu",
     )
+
+    if menu_item == "Dashboard":
+        st.divider()
+        algorithm_name = st.selectbox("Source", available_algorithms(), key="agency")
+        regions = ["All regions"] + sorted(data["region"].dropna().astype(str).unique().tolist())
+        region_filter = st.selectbox("Region", regions, key="region")
+        categories = ["All categories"] + sorted(data["partner_category"].dropna().astype(str).unique().tolist())
+        partner_type = st.selectbox("Partner category", categories, key="category")
+        partner_options = data["partner_name"].dropna().astype(str).unique().tolist()
+        if partner_type != "All categories":
+            partner_options = data.loc[data["partner_category"] == partner_type, "partner_name"].dropna().astype(str).unique().tolist()
+        partner_filter = st.selectbox("Partner", ["All partners"] + sorted(partner_options), key="partner")
+        view = st.radio("Dashboard view", ["Observed Usage", "Prospective Targets"], key="view")
+        st.caption("Choose a source, region, partner and dashboard view.")
+        st.divider()
+        st.button(
+            "Reset Choices",
+            on_click=reset_sidebar_choices,
+            use_container_width=True,
+        )
+
+if menu_item == "About JourneySpend":
+    st.title("About JourneySpend")
+    st.subheader("Customer journey insights and spending potential")
+    st.write(
+        "JourneySpend is a customer intelligence dashboard designed to help "
+        "businesses explore consumer usage patterns and identify potential "
+        "future opportunities across selected regions and business partners."
+    )
+
+    st.markdown("### What JourneySpend helps you explore")
+    st.markdown("""
+- **Observed Usage:** Review historical customer-partner usage patterns.
+- **Prospective Targets:** Explore customers estimated as potential future users
+  of a selected airline, hotel, or restaurant partner over a 90-day horizon.
+- **Regional Opportunities:** Filter insights by region and partner category.
+- **Compare Research Sources:** View estimates generated using different
+  analytical approaches.
+- **Export Target Lists:** Download prospective customer information in an
+  Excel-compatible file for further analysis.
+""")
+
+    st.markdown("### How to use the dashboard")
+    st.markdown("""
+1. Open **Dashboard** from the sidebar menu.
+2. Choose a research source, region, partner category, and partner.
+3. Select **Observed Usage** or **Prospective Targets**.
+4. Review the results and download the prospective target list if needed.
+""")
+    st.info(
+        "JourneySpend's current dataset and training labels are synthetic. "
+        "The scores illustrate analytical methods and are not validated "
+        "forecasts based on real consumer booking data."
+    )
+    st.caption("JourneySpend | Customer insights for business planning")
+    st.stop()
 
 try:
     with st.spinner(f"Calculating customer-partner estimates with {algorithm_name}…"):
