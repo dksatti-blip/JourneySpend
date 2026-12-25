@@ -1,4 +1,16 @@
-# JourneySpend Modular Components
+# JourneySpend
+JourneySpend is a customer-centric business-intelligence application for identifying prospective airline, hotel and restaurant customers over a 90-day planning horizon.
+
+What the application does
+
+Select one of two research sources:
+Kepler Research — smoothed historical booking-rate estimates (empirical-Bayes smoothing).
+Bradley Associates — a gradient-boosted decision-tree classifier.
+Filter by travel region, partner type and individual partner.
+Switch between Observed Usage and Prospective Targets.
+Download a partner-specific prospective customer list as an Excel .xls workbook.
+Reset the selected controls.
+The central key throughout the application is customer_id. The prospective target list is customer-level; it is not a partner-only aggregate.
 
 ## Independent phases
 
