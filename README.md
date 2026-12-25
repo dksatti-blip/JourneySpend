@@ -22,8 +22,6 @@ The dashboard has:
     4. Options as a menu to reset the choices
     5. A later version of this software is available as an app on android and iOS mobile devices.
 
-The app has two views - Observed Usage and Prospective Targets View. The latter serves as a possible lead for marketing and sales for the next 90 days.
-
 
 The project creates the hypothetical dataset that has data about set of customers that belong to various travel regions like Africa, NA, Asia, Europe etc. It has information about three types of partners - Restaurents, Hotels and Airlines. 
 The two agencies Kepler Research and Bradley Associates use this data.
