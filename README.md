@@ -1,24 +1,26 @@
 # JourneySpend
 JourneySpend is a customer-centric business-intelligence application for identifying prospective airline, hotel and restaurant customers over a 90-day planning horizon.
 
-What the application does
+The project started for creation of a dashboard for Netflix viewing information.
+The information was plotted from a publicly available dataset available on the internet
+Later we wanted to create a business intelligence dashboard that facilitates identifying possible use of restaurents, hotels and use of airlines from a datasets provided by two hypothetical market research agencies named Kepler Research and Bradley Associates. 
 
-Select one of two research sources:
-Kepler Research — smoothed historical booking-rate estimates (empirical-Bayes smoothing).
-Bradley Associates — a gradient-boosted decision-tree classifier.
-Filter by travel region, partner type and individual partner.
-Switch between Observed Usage and Prospective Targets.
-Download a partner-specific prospective customer list as an Excel .xls workbook.
-Reset the selected controls.
-The central key throughout the application is customer_id. The prospective target list is customer-level; it is not a partner-only aggregate.
+Kepler Research estimates the probability that a customer books with a partner using smoothed historical booking rates while Bradley associates estimates the same probability using gradient-boosted decision trees. A partner is an airline, a hotel or a  dining restaurent.
 
-## Independent phases
+The dashboard is available on the streamit cloud(assumed for this experiment as the corporate Cloud) and also is available as a mobile app on android and iOS devices. The intent was to predict the possible customers for a specific airlines, specific hotels and specific restaurents.
 
-1. **Dataset generation** (`generate_dataset.py`) creates a hypothetical customer-partner history dataset and stores it in `data/`.
-2. **Prediction phase** (`run_prediction.py`) reads the saved dataset, runs Kepler and Bradley independently, and writes outputs to `predictions/`.
-3. **Dashboard phase** (`app.py`) reads the persisted dataset, applies the selected method, shows Observed Usage or Prospective Targets, and exports XLS.
+The app has two views - Observed Usage and Prospective Targets View. The latter serves as a possible lead for marketing and sales for the next 90 days.
 
-Dataset generation does not run as part of prediction or dashboard startup. Run it only when you want to create/refresh the input dataset.
+
+The project creates the hypothetical dataset that has data about set of customers that belong to various travel regions like Africa, NA, Asia, Europe etc. It has information about three types of partners - Restaurents, Hotels and Airlines. 
+The two agencies Kepler Research and Bradley Associates use this data.
+
+The dashboard has:
+    1. Option to choose from two sources as of a list.
+    2. The usual menu to get predictions about a customer - region and partner - Observed Usage/Prospective Targets
+    3. Option to download prospective customer information as an xls
+    4. Options as a menu to reset the choices
+    5. A later version of this software is available as an app on android and iOS mobile devices.
 
 ## Dataset
 
@@ -31,42 +33,3 @@ Dataset generation does not run as part of prediction or dashboard startup. Run 
 
 All records and outcomes are hypothetical. No real identities, transactions, or booking outcomes are represented.
 
-## Agency methods
-
-### Kepler Research — smoothed historical booking rates
-
-For each customer-partner row, estimate the historical rate from observed booking count and exposure days. Smooth the individual rate with region + partner-category cohort and category-level historical rates, using a prior exposure, then convert the rate to a probability of one or more bookings in the next 90 days using a Poisson assumption:
-
-`P(at least one booking in 90 days) = 1 - exp(-smoothed_rate * 90)`
-
-### Bradley Associates — Gradient-Boosted Decision Trees
-
-Uses scikit-learn `HistGradientBoostingClassifier` to estimate the same binary 90-day booking target. Features include historical count/spend, recency, observed days, customer tenure/segment, region, and partner category/name. The synthetic future label is not a predictor. A stratified 20% holdout Brier score is reported as a basic model diagnostic before the final model is fitted on all generated rows.
-
-These are JourneySpend prototype implementations of the described methods, not proprietary models from actual agencies. Because the dataset and future labels are synthetic, scores demonstrate the approaches and are not validated real-world booking forecasts.
-
-## Run
-
-Create/regenerate the dataset:
-
-```bash
-python generate_dataset.py
-```
-
-Run both predictions and save CSV/XLSX outputs:
-
-```bash
-python run_prediction.py
-```
-
-Launch dashboard using the saved dataset:
-
-```bash
-streamlit run app.py
-```
-
-Install dependencies inside your virtual environment:
-
-```bash
-python -m pip install -r requirements.txt
-```
