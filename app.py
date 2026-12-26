@@ -10,6 +10,72 @@ ROOT = Path(__file__).resolve().parent
 DATA_FILE = ROOT / "data" / "journey_spend_data.xlsx"
 
 st.set_page_config(page_title="JourneySpend", page_icon="✈️", layout="wide")
+
+# Responsive layout adjustments for phone and tablet screens.
+st.markdown("""
+<style>
+/* Keep content comfortably readable and let tables/charts use available width. */
+[data-testid="stMainBlockContainer"] {
+    width: 100%;
+    max-width: 100%;
+    padding-left: clamp(0.75rem, 3vw, 2.5rem);
+    padding-right: clamp(0.75rem, 3vw, 2.5rem);
+}
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stPlotlyChart"],
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"] {
+    width: 100% !important;
+    max-width: 100% !important;
+}
+[data-testid="stDownloadButton"] button,
+[data-testid="stButton"] button {
+    min-height: 2.75rem;
+    white-space: normal;
+}
+@media (max-width: 768px) {
+    [data-testid="stMainBlockContainer"] {
+        padding: 0.75rem 0.75rem 1.25rem 0.75rem;
+    }
+    /* Hide Streamlit's sidebar inside narrow/mobile layouts; use the
+       dedicated in-page mobile navigation below instead. */
+    section[data-testid="stSidebar"] {
+        display: none !important;
+    }
+    .st-key-mobile_nav {
+        display: block !important;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        border-radius: 0.75rem;
+        padding: 0.85rem;
+        margin-bottom: 1rem;
+    }
+    h1 { font-size: 1.8rem !important; line-height: 1.2 !important; }
+    h2 { font-size: 1.45rem !important; line-height: 1.25 !important; }
+    h3 { font-size: 1.2rem !important; }
+    [data-testid="stMetric"] {
+        padding: 0.65rem 0.75rem;
+    }
+    [data-testid="stDataFrame"] {
+        overflow-x: auto !important;
+    }
+    [data-testid="stDownloadButton"] button,
+    [data-testid="stButton"] button {
+        width: 100%;
+        font-size: 0.95rem;
+    }
+    [data-testid="stRadio"] label {
+        padding-top: 0.2rem;
+        padding-bottom: 0.2rem;
+    }
+}
+/* Desktop: keep the mobile-only controls out of view. */
+.st-key-mobile_nav {
+    display: none;
+}
+</style>
+""", unsafe_allow_html=True)
+
 st.title("JourneySpend")
 st.caption("Hypothetical customer-partner booking intelligence | 90-day prospective targets")
 
@@ -31,11 +97,51 @@ def reset_sidebar_choices():
     st.session_state["category"] = "All categories"
     st.session_state["partner"] = "All partners"
     st.session_state["view"] = "Observed Usage"
+    st.session_state["mobile_main_menu"] = "Dashboard"
+    st.session_state["mobile_agency"] = available_algorithms()[0]
+    st.session_state["mobile_region"] = "All regions"
+    st.session_state["mobile_category"] = "All categories"
+    st.session_state["mobile_partner"] = "All partners"
+    st.session_state["mobile_view"] = "Observed Usage"
     st.session_state.pop("journeyspend_exit", None)
+
+
+def sync_mobile_choice(source_key, target_key):
+    """Keep mobile controls and desktop sidebar widget state aligned."""
+    st.session_state[target_key] = st.session_state[source_key]
+
+
+def sync_mobile_menu():
+    # Streamlit executes on_change callbacks before rerunning the script.
+    # Update the canonical navigation state from the mobile radio selection.
+    st.session_state["main_menu"] = st.session_state["mobile_main_menu"]
+
+
+def sync_mobile_agency():
+    st.session_state["agency"] = st.session_state["mobile_agency"]
+
+
+def sync_mobile_region():
+    st.session_state["region"] = st.session_state["mobile_region"]
+
+
+def sync_mobile_category():
+    st.session_state["category"] = st.session_state["mobile_category"]
+    st.session_state["mobile_partner"] = "All partners"
+    st.session_state["partner"] = "All partners"
+
+
+def sync_mobile_partner():
+    st.session_state["partner"] = st.session_state["mobile_partner"]
+
+
+def sync_mobile_view():
+    st.session_state["view"] = st.session_state["mobile_view"]
 
 
 with st.sidebar:
     st.header("JourneySpend Menu")
+    st.caption("On phones, tap the menu icon to open or hide these controls.")
     menu_item = st.radio(
         "Navigate",
         ["Dashboard", "About JourneySpend"],
@@ -61,6 +167,74 @@ with st.sidebar:
             on_click=reset_sidebar_choices,
             use_container_width=True,
         )
+
+# Mobile-only navigation and dashboard filters. CSS displays this block on
+# phone-sized screens and hides it on desktop; mobile callbacks update the
+# existing sidebar widget state so the same dashboard logic is reused.
+with st.container(key="mobile_nav"):
+    st.subheader("JourneySpend Menu")
+    mobile_menu = st.radio(
+        "Go to",
+        ["Dashboard", "About JourneySpend"],
+        key="mobile_main_menu",
+        horizontal=True,
+        on_change=sync_mobile_menu,
+    )
+    if mobile_menu == "Dashboard":
+        st.selectbox(
+            "Source",
+            available_algorithms(),
+            key="mobile_agency",
+            on_change=sync_mobile_agency,
+        )
+        mobile_regions = ["All regions"] + sorted(data["region"].dropna().astype(str).unique().tolist())
+        st.selectbox(
+            "Region",
+            mobile_regions,
+            key="mobile_region",
+            on_change=sync_mobile_region,
+        )
+        mobile_categories = ["All categories"] + sorted(data["partner_category"].dropna().astype(str).unique().tolist())
+        st.selectbox(
+            "Partner category",
+            mobile_categories,
+            key="mobile_category",
+            on_change=sync_mobile_category,
+        )
+        mobile_partner_options = data["partner_name"].dropna().astype(str).unique().tolist()
+        if st.session_state["mobile_category"] != "All categories":
+            mobile_partner_options = data.loc[
+                data["partner_category"] == st.session_state["mobile_category"],
+                "partner_name",
+            ].dropna().astype(str).unique().tolist()
+        st.selectbox(
+            "Partner",
+            ["All partners"] + sorted(mobile_partner_options),
+            key="mobile_partner",
+            on_change=sync_mobile_partner,
+        )
+        st.radio(
+            "Dashboard view",
+            ["Observed Usage", "Prospective Targets"],
+            key="mobile_view",
+            on_change=sync_mobile_view,
+        )
+        st.button(
+            "Reset Choices",
+            key="mobile_reset_choices",
+            on_click=reset_sidebar_choices,
+            use_container_width=True,
+        )
+
+# Mobile menu selection is synchronized into the existing navigation state.
+# Use explicit defaults here: when About JourneySpend is selected, the filter
+# widgets above are not rendered, so their local variables may not exist.
+menu_item = st.session_state.get("main_menu", "Dashboard")
+algorithm_name = st.session_state.get("agency", available_algorithms()[0])
+region_filter = st.session_state.get("region", "All regions")
+partner_type = st.session_state.get("category", "All categories")
+partner_filter = st.session_state.get("partner", "All partners")
+view = st.session_state.get("view", "Observed Usage")
 
 if menu_item == "About JourneySpend":
     st.title("About JourneySpend")
